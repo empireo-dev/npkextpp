@@ -74,25 +74,39 @@ def build_installation(root: Path, seed: int, write_npk, write_resdb, Compressio
     write_npk(root / "Documents" / "script_patch.npk", {"s1": b"\x1d\x04new"})
 
 
-def tree(folder: Path, index: bool = False) -> set[str]:
-    """Files below `folder`; the _archives/ index only with `index` (and never its README)."""
-    files = set()
+def canonical(relative: str) -> str:
+    """Name used to pair the two trees.
+
+    npkext names an extracted (still-encrypted) game script `*.enc`; npkextpp
+    names it `*.nxs`. The bytes are identical, so treat the two as the same file.
+    """
+    if relative.endswith(".enc") and "_unnamed/" in relative:
+        return relative[:-4] + ".nxs"
+    return relative
+
+
+def tree(folder: Path, index: bool = False) -> dict[str, str]:
+    """Files below `folder` as {canonical name: real relative path}; the
+    _archives/ index only with `index` (and never its README)."""
+    files = {}
     for p in folder.rglob("*"):
         relative = p.relative_to(folder)
-        if not p.is_file() or relative.as_posix() == "_archives/README.txt":
+        rel = relative.as_posix()
+        if not p.is_file() or rel == "_archives/README.txt":
             continue
         if relative.parts[0] == "_archives" and not index:
             continue
-        files.add(relative.as_posix())
+        files[canonical(rel)] = rel
     return files
 
 
 def compare(a: Path, b: Path, index: bool = False) -> list[str]:
     files_a, files_b = tree(a, index), tree(b, index)
-    problems = [f"only in npkext: {p}" for p in sorted(files_a - files_b)]
-    problems += [f"only in npkextpp: {p}" for p in sorted(files_b - files_a)]
-    problems += [f"different bytes: {p}" for p in sorted(files_a & files_b)
-                 if not filecmp.cmp(a / p, b / p, shallow=False)]
+    keys_a, keys_b = set(files_a), set(files_b)
+    problems = [f"only in npkext: {files_a[k]}" for k in sorted(keys_a - keys_b)]
+    problems += [f"only in npkextpp: {files_b[k]}" for k in sorted(keys_b - keys_a)]
+    problems += [f"different bytes: {files_b[k]}" for k in sorted(keys_a & keys_b)
+                 if not filecmp.cmp(a / files_a[k], b / files_b[k], shallow=False)]
     return problems
 
 

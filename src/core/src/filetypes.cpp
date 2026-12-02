@@ -26,7 +26,7 @@ constexpr std::array<std::pair<std::string_view, std::string_view>, 19> kSignatu
     {"NTRK"sv, "ntrk"sv},
     {"TZif"sv, "tzif"sv},                     // time zone data
     {"PK\x03\x04"sv, "zip"sv},
-    {"\x1d\x04"sv, "enc"sv},                  // game script, still encrypted by the script layer
+    {"\x1d\x04"sv, "nxs"sv},                  // NeoX game script, still encrypted by the script layer
     {"<?xml"sv, "xml"sv},
     {"\xef\xbb\xbf<"sv, "xml"sv},
     {"<"sv, "xml"sv},

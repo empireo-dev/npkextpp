@@ -380,7 +380,7 @@ TEST(guess_extension)
     const std::vector<std::pair<std::string, std::string_view>> cases = {
         {"DDS \x7c", "dds"}, {"\x89PNG\r\n", "png"}, {"\x34\x80\xc8\xbbxx", "mesh"}, {"\xc1\x59\x41\x0d", "bxml"},
         {"RIFF....WAVE", "wem"}, {"<?xml version", "xml"}, {"<a/>", "xml"}, {"{\"a\":1}", "json"},
-        {"\x1d\x04xx", "enc"}, {"??", "bin"}, {"", "bin"},
+        {"\x1d\x04xx", "nxs"}, {"??", "bin"}, {"", "bin"},
     };
     for (const auto& [data, ext] : cases) CHECK_EQ(npk::guess_extension(bytes(data)), ext);
 }
@@ -816,7 +816,7 @@ TEST(a_folder_replaces_the_files_at_the_same_paths)
     write_file(folder / "icons" / "a.png", shrunk);
     write_file(folder / "icons" / "b.png", expected[npk::path_id("icons\\b.png")]);
     char unnamed[32];
-    std::snprintf(unnamed, sizeof unnamed, "%08x.bin", npk::path_id("secret"));
+    std::snprintf(unnamed, sizeof unnamed, "%08x.nxs", npk::path_id("secret"));   // a script file, matched by id regardless of extension
     write_file(folder / "_unnamed" / unnamed, bytes("found by id"));
     write_file(folder / "_archives" / "index.csv", bytes("not a file of the archive"));
     CHECK(npk::mark_no_scan(folder).has_value());   // nor is the marker
@@ -901,7 +901,7 @@ TEST(planned_files_decode_to_the_packed_content)
     for (const auto& [path, data] : written) {
         if (path.starts_with("script/_unnamed/")) {
             ++scripts;
-            CHECK(path.ends_with(".enc"));
+            CHECK(path.ends_with(".nxs"));
         }
     }
     CHECK_EQ(scripts, 1u);

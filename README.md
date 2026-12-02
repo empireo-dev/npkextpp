@@ -3,7 +3,8 @@
 C++ rewrite of [npkext](../npkext): extracts NeoX **NXPK** (`.npk`) archives,
 recovers file names from the game's `resdb` manifest, rebuilds the game's file
 tree, and records every archive in `_archives/` so it can be rebuilt. The output
-is byte-identical to npkext's, including the index.
+is byte-identical to npkext's, including the index, except that an extracted game
+script gets the `.nxs` extension (npkext named it `.enc`).
 
 Whole installations are unpacked on all cores (see [docs/pipeline.md](docs/pipeline.md)).
 A single file is extracted on the calling thread.
